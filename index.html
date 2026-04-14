@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>刘宇宁 Search Helper</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background: #f7f7f7;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 32px 16px 48px;
+    }
+    .container { width: 100%; max-width: 680px; }
+    .header {
+      display: flex; align-items: center; gap: 12px; margin-bottom: 24px;
+    }
+    .header-icon {
+      width: 44px; height: 44px; background: #c8373a; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; color: #fff; font-weight: 500;
+      font-family: 'Noto Sans SC', sans-serif; flex-shrink: 0;
+    }
+    .header-text h1 { font-size: 17px; font-weight: 500; color: #1a1a1a; }
+    .header-text p { font-size: 12px; color: #999; margin-top: 2px; }
+    .card {
+      background: #fff; border-radius: 14px;
+      border: 0.5px solid #e8e8e8; padding: 20px; margin-bottom: 14px;
+    }
+    .card-title {
+      font-size: 11px; color: #999; letter-spacing: 0.05em;
+      margin-bottom: 14px; display: flex; align-items: center; gap: 6px;
+    }
+    .card-title::after { content: ''; flex: 1; height: 0.5px; background: #f0f0f0; }
+
+    /* 키워드 라디오 그룹 */
+    .kw-label { font-size: 11px; color: #aaa; margin-bottom: 8px; }
+    .kw-group { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
+    .kw-btn {
+      font-size: 13px; padding: 6px 14px; border-radius: 99px;
+      border: 1px solid #e0e0e0; color: #555; background: #fafafa;
+      cursor: pointer; transition: all 0.12s;
+      font-family: 'Noto Sans SC', 'Noto Sans KR', sans-serif;
+      user-select: none;
+    }
+    .kw-btn:hover { border-color: #bbb; color: #222; }
+    .kw-btn.selected-cn { background: #fff0f0; color: #c8373a; border-color: #c8373a; font-weight: 500; }
+    .kw-btn.selected-en { background: #f0f7ff; color: #2a5fa5; border-color: #7aabde; font-weight: 500; }
+    .kw-btn.selected-ko { background: #f3fff0; color: #2a7a3a; border-color: #7ac87a; font-weight: 500; }
+
+    .divider { border: none; border-top: 0.5px solid #f0f0f0; margin: 14px 0; }
+
+    /* 직접 입력 */
+    .custom-area { display: flex; gap: 8px; align-items: center; }
+    .custom-input {
+      flex: 1; border: 1px solid #e0e0e0; border-radius: 8px;
+      padding: 8px 12px; font-size: 13px; color: #1a1a1a;
+      font-family: 'Noto Sans KR', sans-serif; background: #fafafa;
+    }
+    .custom-input:focus { outline: none; border-color: #c8373a; background: #fff; }
+    .custom-input::placeholder { color: #ccc; }
+    .custom-apply-btn {
+      padding: 8px 14px; border-radius: 8px; border: 1px solid #e0e0e0;
+      background: #fafafa; color: #555; font-size: 12px; cursor: pointer;
+      font-family: 'Noto Sans KR', sans-serif; white-space: nowrap;
+      transition: all 0.12s;
+    }
+    .custom-apply-btn:hover { border-color: #c8373a; color: #c8373a; background: #fff5f5; }
+
+    .translate-hint {
+      font-size: 11px; color: #2a7a3a; margin-top: 7px;
+      min-height: 16px; padding-left: 2px;
+    }
+
+    /* 선택된 키워드 표시 */
+    .selected-kw-display {
+      background: #f8f8f8; border-radius: 8px; padding: 10px 14px;
+      font-size: 13px; color: #1a1a1a; margin-bottom: 14px;
+      display: flex; align-items: center; gap: 8px; min-height: 40px;
+    }
+    .skd-label { font-size: 11px; color: #aaa; flex-shrink: 0; }
+    .skd-kw { font-weight: 500; color: #c8373a; font-family: 'Noto Sans SC', 'Noto Sans KR', sans-serif; }
+    .skd-arrow { color: #ccc; font-size: 12px; }
+    .skd-zh { color: #555; font-family: 'Noto Sans SC', sans-serif; font-size: 12px; }
+
+    /* 플랫폼 */
+    .pg-label { font-size: 11px; color: #bbb; margin-bottom: 8px; }
+    .platform-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 16px; }
+    .platform-btn {
+      display: flex; align-items: center; gap: 7px;
+      padding: 9px 11px; border: 1px solid #e8e8e8; border-radius: 9px;
+      background: #fafafa; cursor: pointer; transition: all 0.12s;
+      font-family: 'Noto Sans KR', sans-serif;
+    }
+    .platform-btn:hover { border-color: #c8373a; background: #fff5f5; }
+    .platform-btn.selected { border-color: #c8373a; background: #fff0f0; }
+    .pb-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .pb-name { font-size: 12px; color: #333; font-weight: 500; }
+    .pb-desc { font-size: 10px; color: #bbb; margin-top: 1px; }
+    .select-row { display: flex; gap: 8px; justify-content: center; margin-top: 4px; }
+    .sel-btn {
+      font-size: 11px; color: #aaa; background: none; border: none;
+      cursor: pointer; padding: 2px 4px; font-family: 'Noto Sans KR', sans-serif;
+    }
+    .sel-btn:hover { color: #555; }
+
+    /* 실행 버튼 */
+    .open-all-btn {
+      width: 100%; padding: 14px; background: #c8373a; color: #fff;
+      border: none; border-radius: 10px; font-size: 15px; font-weight: 500;
+      cursor: pointer; font-family: 'Noto Sans KR', sans-serif;
+      transition: background 0.12s; margin-bottom: 8px;
+    }
+    .open-all-btn:hover { background: #e04040; }
+    .open-all-btn:disabled { background: #ddd; cursor: not-allowed; }
+    .status-bar { text-align: center; font-size: 11px; color: #bbb; min-height: 16px; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <div class="header-icon">宁</div>
+    <div class="header-text">
+      <h1>摩登兄弟刘宇宁 검색 도우미</h1>
+      <p>검색어 하나를 고르고 원하는 플랫폼을 선택하세요</p>
+    </div>
+  </div>
+
+  <!-- 검색어 선택 -->
+  <div class="card">
+    <div class="card-title">검색어 선택 (하나만 선택)</div>
+
+    <div class="kw-label">중국어</div>
+    <div class="kw-group" id="kwGroupCn">
+      <button class="kw-btn" data-kw="刘宇宁" data-type="cn">刘宇宁</button>
+      <button class="kw-btn" data-kw="摩登兄弟" data-type="cn">摩登兄弟</button>
+      <button class="kw-btn" data-kw="刘宇宁 新闻" data-type="cn">뉴스 新闻</button>
+      <button class="kw-btn" data-kw="刘宇宁 新剧" data-type="cn">새 드라마 新剧</button>
+      <button class="kw-btn" data-kw="刘宇宁 演唱会" data-type="cn">콘서트 演唱会</button>
+      <button class="kw-btn" data-kw="刘宇宁 直播" data-type="cn">라이브 直播</button>
+      <button class="kw-btn" data-kw="刘宇宁 OST" data-type="cn">OST</button>
+      <button class="kw-btn" data-kw="刘宇宁工作室" data-type="cn">공작실 工作室</button>
+    </div>
+
+    <div class="kw-label">영문</div>
+    <div class="kw-group" id="kwGroupEn">
+      <button class="kw-btn" data-kw="LiuYuning" data-type="en">#LiuYuning</button>
+      <button class="kw-btn" data-kw="ModernBrothers" data-type="en">#ModernBrothers</button>
+      <button class="kw-btn" data-kw="LiuYuning OST" data-type="en">OST</button>
+      <button class="kw-btn" data-kw="LiuYuning drama" data-type="en">드라마</button>
+      <button class="kw-btn" data-kw="LiuYuning concert" data-type="en">콘서트</button>
+    </div>
+
+    <hr class="divider" />
+
+    <div class="kw-label">한국어 직접 입력 → 중국 플랫폼에서 자동 번역 검색</div>
+    <div class="custom-area">
+      <input class="custom-input" id="customInput"
+        placeholder="콘서트, 직캠, OST, 크랭크업, 공식발표 등..." />
+      <button class="custom-apply-btn" id="customApplyBtn">이 단어로 검색</button>
+    </div>
+    <div class="translate-hint" id="translateHint"></div>
+  </div>
+
+  <!-- 선택된 키워드 표시 -->
+  <div class="selected-kw-display" id="selectedKwDisplay">
+    <span class="skd-label">선택된 검색어</span>
+    <span class="skd-kw" id="skdKw">—</span>
+    <span class="skd-arrow" id="skdArrow" style="display:none;">→</span>
+    <span class="skd-zh" id="skdZh"></span>
+  </div>
+
+  <!-- 플랫폼 선택 -->
+  <div class="card">
+    <div class="card-title">플랫폼 선택</div>
+    <div class="pg-label">중국 플랫폼</div>
+    <div class="platform-grid" id="cnPlatforms"></div>
+    <div class="pg-label">글로벌 플랫폼</div>
+    <div class="platform-grid" id="globalPlatforms"></div>
+    <div class="select-row">
+      <button class="sel-btn" id="selectAll">전체 선택</button>
+      <span style="color:#e0e0e0;">·</span>
+      <button class="sel-btn" id="deselectAll">전체 해제</button>
+    </div>
+  </div>
+
+  <!-- 실행 -->
+  <button class="open-all-btn" id="openAllBtn" disabled>검색어를 먼저 선택해주세요</button>
+  <div class="status-bar" id="statusBar"></div>
+
+</div>
+<script src="index.js"></script>
+</body>
+</html>
